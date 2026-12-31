@@ -1,5 +1,7 @@
 * text eol=lf
 
-# don't break archive parts
+# don't break archives and parts
 *.part* binary
 *.zip binary
+*.tar.gz binary
+*.gz binary
