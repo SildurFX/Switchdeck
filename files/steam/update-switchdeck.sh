@@ -20,20 +20,26 @@ UPDATE_JSON=$(wget -qO- "https://api.github.com/repos/SildurFX/Switchdeck/conten
 LATEST_LAUNCH_SHA=$(echo "$LAUNCH_JSON" | sed -n 's/.*"sha": "\([^"]*\)".*/\1/p' | head -n 1)
 LATEST_UPDATE_SHA=$(echo "$UPDATE_JSON" | sed -n 's/.*"sha": "\([^"]*\)".*/\1/p' | head -n 1)
 
-if [ "$LATEST_LAUNCH_SHA" != "$(cat "$LAUNCH_SHA_FILE" 2>/dev/null)" ] || [ ! -f "$STEAMROOT/launch-steam.sh" ]; then
-    wget -q --header="Accept: application/vnd.github.v3.raw" -O "$STEAMROOT/launch-steam.sh" "https://api.github.com/repos/SildurFX/Switchdeck/contents/files/steam/launch-steam.sh?ref=main"
-    echo "$LATEST_LAUNCH_SHA" > "$LAUNCH_SHA_FILE"
-    echo "Updating launch script... You may have to restart Steam to fully apply the update."
-    touch "$SWITCHDECK_DIR/.needs_restart"
-    sleep 2
-fi
-if [ "$LATEST_UPDATE_SHA" != "$(cat "$UPDATE_SHA_FILE" 2>/dev/null)" ] || [ ! -f "$STEAMROOT/update-switchdeck.sh" ]; then
-    wget -q --header="Accept: application/vnd.github.v3.raw" -O "$STEAMROOT/update-switchdeck.sh" "https://api.github.com/repos/SildurFX/Switchdeck/contents/files/steam/update-switchdeck.sh?ref=main"
-    echo "$LATEST_UPDATE_SHA" > "$UPDATE_SHA_FILE"
-    echo "Updating update script... You may have to restart Steam to fully apply the update."
-    touch "$SWITCHDECK_DIR/.needs_restart"
-    sleep 2
-fi
+update_script() {
+    local name="$1" sha="$2" sha_file="$3" dest="$STEAMROOT/$1"
+    # don't update if API is unreachable or rate limited
+    [ -n "$sha" ] || return 0
+    [ "$sha" != "$(cat "$sha_file" 2>/dev/null)" ] || [ ! -f "$dest" ] || return 0
+
+    echo "Updating $name.."
+    if wget -q --header="Accept: application/vnd.github.v3.raw" -O "$dest.tmp" "https://api.github.com/repos/SildurFX/Switchdeck/contents/files/steam/$name?ref=main" \
+        && [ -s "$dest.tmp" ] && bash -n "$dest.tmp" && chmod +x "$dest.tmp" && mv -f "$dest.tmp" "$dest"; then
+        # only restart if the version was recorded, otherwise it would update again
+        echo "$sha" > "$sha_file" && touch "$SWITCHDECK_DIR/.needs_restart"
+        sleep 2
+    else
+        rm -f "$dest.tmp"
+        echo "Error: failed to update $name, keeping the current version."
+    fi
+}
+
+update_script launch-steam.sh "$LATEST_LAUNCH_SHA" "$LAUNCH_SHA_FILE"
+update_script update-switchdeck.sh "$LATEST_UPDATE_SHA" "$UPDATE_SHA_FILE"
 
 chmod +x "$STEAMROOT/launch-steam.sh" "$STEAMROOT/update-switchdeck.sh"
 

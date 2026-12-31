@@ -122,7 +122,7 @@ SWITCHDECK_DIR="$STEAMROOT/Switchdeck"
 CEF_PATH="$STEAMROOT/steamrtarm64/steamwebhelper.sh"
 CEF_DUMMY="${CEF_PATH}.dummy"
 
-# check for updates, spawn terminal
+# update check in terminal
 ONLINE=0
 # Only check if online, every 60min and if steam is not running
 if [ "$UPDATE_CHECK" = "true" ] && [ ! -t 0 ] && ! pidof steam >/dev/null 2>&1; then
@@ -134,7 +134,7 @@ fi
 if [ "$ONLINE" -eq 1 ]; then
     UPDATE_CMD="source '$STEAMROOT/update-switchdeck.sh'; sleep 1;"
     if command -v konsole >/dev/null 2>&1; then
-        konsole -e bash -c "$UPDATE_CMD"
+        konsole --nofork -e bash -c "$UPDATE_CMD"
     elif command -v gnome-terminal >/dev/null 2>&1; then
         gnome-terminal --wait -- bash -c "$UPDATE_CMD"
     elif command -v xterm >/dev/null 2>&1; then
@@ -142,11 +142,17 @@ if [ "$ONLINE" -eq 1 ]; then
     fi
     touch "$SWITCHDECK_DIR/.update.lock"
 fi
-
 if [ -f "$SWITCHDECK_DIR/.needs_restart" ]; then
     rm -f "$SWITCHDECK_DIR/.needs_restart"
-    exec "$STEAMROOT/launch-steam.sh" "$@"
+    # restart only once, so a repeating update can never loop
+    if [ -z "${SD_RESTARTED-}" ]; then
+        export SD_RESTARTED=1
+        # drop the lock so the freshly downloaded updater runs right away
+        rm -f "$SWITCHDECK_DIR/.update.lock"
+        exec "$STEAMROOT/launch-steam.sh" "$@"
+    fi
 fi
+unset SD_RESTARTED
 
 # symlink folder '0' to /dev/null to stop proton initialization on every launch
 C0="$STEAMROOT/steamapps/compatdata/0"
