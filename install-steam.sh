@@ -50,18 +50,17 @@ else
     printf "\nBox64 is already installed. Skipping installation.\n"
 fi
 
-# check and update GPU drivers to support vulkan 1.2
-if [ ! -f /etc/apt/sources.list.d/theofficialgman-L4T-32-7.list ]; then
-    printf "\nUpgrading GPU Drivers for Vulkan 1.2 support...\n"
-    echo "deb [signed-by=/etc/apt/keyrings/theofficialgman-L4T.asc] https://theofficialgman.github.io/l4t-debs/ l4t noble-32-7" | sudo tee /etc/apt/sources.list.d/theofficialgman-L4T-32-7.list
+# check and update GPU drivers to support vulkan 1.3
+if [ ! -f /etc/apt/sources.list.d/theofficialgman-L4T-36-5.list ]; then
+    printf "\nUpgrading GPU Drivers for Vulkan 1.3 support...\n"
+    echo "deb [signed-by=/etc/apt/keyrings/theofficialgman-L4T.asc] https://theofficialgman.github.io/l4t-debs/ l4t noble-36-5" | sudo tee /etc/apt/sources.list.d/theofficialgman-L4T-36-5.list
     sudo rm -f /etc/apt/preferences.d/00-switch-bsp-restrictions
-    sudo apt-get update -y
-    sudo apt install -y -o Dpkg::Options::="--force-confdef" nvidia-bsp-32-7
+    sudo apt update && sudo apt install -y -o Dpkg::Options::="--force-confdef" nvidia-bsp-36-5
     printf "\nGPU Drivers successfully upgraded. It is recommended to restart your system.\n"
     sleep 2
 else
     printf "\nLatest GPU driver is already installed. Skipping installation.\n"
-fi   
+fi 
 
 # fedora
 elif command -v dnf &>/dev/null; then
@@ -202,53 +201,37 @@ if [ ! -x "$RTARM64ROOT/pv-runtime/steam-runtime-steamrt-arm64" ]; then
 fi
 
 if [ ! -d "$STEAMROOT/Switchdeck/DXVK" ]; then
-    printf "\nDownloading DXVK-Sarek..\n"
+    printf "\nDownloading DXVK..\n"
     mkdir -p "$STEAMROOT/Switchdeck/DXVK"
 
-    LATEST_JSON=$(wget -qO- "https://api.github.com/repos/pythonlover02/DXVK-Sarek/releases/latest")
+    LATEST_JSON=$(wget -qO- "https://api.github.com/repos/SildurFX/dxvk-all-arm64ec/releases/latest")
     DXVK_URL=$(echo "$LATEST_JSON" | sed -n 's/.*"browser_download_url": "\([^"]*\)".*/\1/p' | head -1)
     DXVK_TAG=$(echo "$LATEST_JSON" | sed -n 's/.*"tag_name": "\([^"]*\)".*/\1/p' | head -1)
     
     # protection fallback
     [ -z "$DXVK_URL" ] && { printf "\nError: GitHub API URL empty. Aborting installation.\n"; exit 1; }
 
-    wget -q --show-progress -c -t 5 -O "$STEAMROOT/Switchdeck/DXVK/dxvk-sarek.tar.gz" "$DXVK_URL"
-    tar -xzf "$STEAMROOT/Switchdeck/DXVK/dxvk-sarek.tar.gz" --directory "$STEAMROOT/Switchdeck/DXVK" --strip-components=1
-    rm -f "$STEAMROOT/Switchdeck/DXVK/dxvk-sarek.tar.gz"
+    wget -q --show-progress -c -t 5 -O "$STEAMROOT/Switchdeck/DXVK/dxvk.tar.gz" "$DXVK_URL"
+    tar -xzf "$STEAMROOT/Switchdeck/DXVK/dxvk.tar.gz" --directory "$STEAMROOT/Switchdeck/DXVK" --strip-components=1
+    rm -f "$STEAMROOT/Switchdeck/DXVK/dxvk.tar.gz"
     
     # Save version tag so the update script knows what's installed
-    echo "$DXVK_TAG" > "$STEAMROOT/Switchdeck/dxvk-sarek_version.txt"
-    printf "\nDXVK-Sarek installed successfully in Switchdeck/DXVK.\n"
+    echo "$DXVK_TAG" > "$STEAMROOT/Switchdeck/dxvk_version.txt"
+    printf "\nDXVK installed successfully in Switchdeck/DXVK.\n"
 fi
 
-if [ ! -d "$STEAMROOT/Switchdeck/VKD3D" ]; then
-    printf "\nDownloading VKD3D-Proton 2.3.1..\n"
-    mkdir -p "$STEAMROOT/Switchdeck/VKD3D"
-
-    VK_URL="https://github.com/HansKristian-Work/vkd3d-proton/releases/download/v2.3.1/vkd3d-proton-2.3.1.tar.zst"
-
-    # Check if zstd is missing
-    command -v zstd >/dev/null || { printf "\nzstd is missing. Installing dependency.. (Requires sudo)\n"; [ -f /etc/fedora-release ] && sudo dnf install zstd -y || sudo apt install zstd -y; }
-
-    wget -q --show-progress -c -t 5 -O "$STEAMROOT/Switchdeck/VKD3D/vkd3d.tar.zst" "$VK_URL"
-    tar -xf "$STEAMROOT/Switchdeck/VKD3D/vkd3d.tar.zst" --directory "$STEAMROOT/Switchdeck/VKD3D" --strip-components=1
-    rm -f "$STEAMROOT/Switchdeck/VKD3D/vkd3d.tar.zst"
-    
-    printf "\nVKD3D installed successfully in Switchdeck/VKD3D.\n"
-fi
-
-if [ ! -d "$STEAMROOT/compatibilitytools.d/Proton 11.0-2e Armv8.0 (FEX)" ]; then
-    printf "\nDownloading Proton 11.0-2e Armv8.0 (FEX)..\n"
+if [ ! -d "$STEAMROOT/compatibilitytools.d/Proton 11.0-3 Armv8.0 (FEX)" ]; then
+    printf "\nDownloading Proton 11.0-3 Armv8.0 (FEX)..\n"
     mkdir -p "$STEAMROOT/compatibilitytools.d"
 
-    if wget -q --show-progress -c -t 5 -O "$STEAMROOT/compatibilitytools.d/Proton.11.0-2e.Armv8.0.FEX.tar.gz" "https://github.com/SildurFX/Switchdeck-Extras/releases/download/Proton-11.0-2e-Armv8.0/Proton.11.0-2e.Armv8.0.FEX.tar.gz"; then
+    if wget -q --show-progress -c -t 5 -O "$STEAMROOT/compatibilitytools.d/Proton.11.0-3.Armv8.0.FEX.tar.gz" "https://github.com/SildurFX/Switchdeck-Extras/releases/download/Proton-11.0-3-Armv8.0/Proton.11.0-3.Armv8.0.FEX.tar.gz"; then
         printf "\nExtracting files (this may take a moment)..\n"
-        tar -xzf "$STEAMROOT/compatibilitytools.d/Proton.11.0-2e.Armv8.0.FEX.tar.gz" --directory "$STEAMROOT/compatibilitytools.d"
-        rm -f "$STEAMROOT/compatibilitytools.d/Proton.11.0-2e.Armv8.0.FEX.tar.gz"
-        touch "$STEAMROOT/Switchdeck/.fex_update2"
-        printf "\nProton 11.0-2e Armv8.0 (FEX) successfully installed.\n"
+        tar -xzf "$STEAMROOT/compatibilitytools.d/Proton.11.0-3.Armv8.0.FEX.tar.gz" --directory "$STEAMROOT/compatibilitytools.d"
+        rm -f "$STEAMROOT/compatibilitytools.d/Proton.11.0-3.Armv8.0.FEX.tar.gz"
+        touch "$STEAMROOT/Switchdeck/.fex_update3"
+        printf "\nProton 11.0-3 Armv8.0 (FEX) successfully installed.\n"
     else
-        printf "\nError: Failed to download Proton 11.0-2e Armv8.0 (FEX).\n"
+        printf "\nError: Failed to download Proton 11.0-3 Armv8.0 (FEX).\n"
         exit 1
     fi
 fi
@@ -315,34 +298,58 @@ if [ -x "$RTARM64ROOT/steam" ]; then
     TEMP_SD="$STEAMROOT/temp_sd"
     mkdir -p "$TEMP_SD"
 
-	wget -q -t 5 -O- "https://github.com/SildurFX/Switchdeck/archive/refs/heads/main.tar.gz" | tar xz -C "$TEMP_SD" --strip-components=1 || exit_on_error "Failed to download/extract downgrade files"
+    wget -q --show-progress --progress=bar:force:noscroll -t 5 -O "$TEMP_SD/repo.tar.gz" \
+        "https://github.com/SildurFX/Switchdeck/archive/refs/heads/switch1-l4t-ap15th.tar.gz" \
+        || exit_on_error "Failed to download downgrade files"
+
+    printf "Extracting bundle [1/6]..\n"
+    tar -xzf "$TEMP_SD/repo.tar.gz" -C "$TEMP_SD" --strip-components=1 \
+        || exit_on_error "Failed to extract downgrade bundle"
+    rm -f "$TEMP_SD/repo.tar.gz"
 
     if [ -f "$TEMP_SD/files/downgrade/linuxarm64.tar.gz" ]; then
+        printf "Unpacking linuxarm64 [2/6]..\n"
         mkdir -p "$STEAMROOT/linuxarm64"
         tar -xzf "$TEMP_SD/files/downgrade/linuxarm64.tar.gz" -C "$STEAMROOT/linuxarm64"
     fi
 
     if [ -f "$TEMP_SD/files/downgrade/linux_x86_64.zip" ]; then
+        printf "Unpacking linux_x86_64 [3/6]..\n"
         unzip -q -o "$TEMP_SD/files/downgrade/linux_x86_64.zip" -d "$STEAMROOT"
     fi
 
     if [ -f "$TEMP_SD/files/downgrade/steamui_websrc_all.zip" ]; then
-        # Extract only the main folder entry
+        printf "Unpacking steamui [4/6]..\n"
         unzip -q -o "$TEMP_SD/files/downgrade/steamui_websrc_all.zip" "steamui/*" -d "$STEAMROOT"
     fi
     
     # Reassemble and extract steamrtarm64
     if [ -f "$TEMP_SD/files/downgrade/steamrtarm64.tar.gz.partaa" ]; then
+        printf "Reassembling and unpacking steamrtarm64 [5/6]..\n"
         mkdir -p "$STEAMROOT/steamrtarm64"
         cat "$TEMP_SD/files/downgrade/steamrtarm64.tar.gz.part"* > "$TEMP_SD/steamrtarm64.tar.gz"
         tar -xzf "$TEMP_SD/steamrtarm64.tar.gz" -C "$STEAMROOT/steamrtarm64"
         rm -f "$TEMP_SD/steamrtarm64.tar.gz"
     fi
 
+    # x86 and x86_64 Steam libraries
+    printf "Unpacking x86_64 Steam libraries [6/6]..\n"
+    for zip in bins_linuxarm64 sdl3_linuxarm64 bins_codecs_linuxarm64; do
+        file="$TEMP_SD/files/downgrade/$zip.zip"
+        [ -f "$file" ] || exit_on_error "Missing $zip.zip"
+        unzip -q -o "$file" "ubuntu12_32/*" "ubuntu12_64/*" -d "$STEAMROOT" \
+            || exit_on_error "Failed to extract $zip.zip"
+    done
+
     # move files and scripts
     cp -f  "$TEMP_SD/files/downgrade/steam.cfg" "$STEAMROOT/steam.cfg"
     cp -f  "$TEMP_SD/files/steam/launch-steam.sh" "$STEAMROOT/"
     cp -f  "$TEMP_SD/files/steam/update-switchdeck.sh" "$STEAMROOT/"
+
+    # streaming client wrapper
+    cp -f "$TEMP_SD/files/steam/streaming_client" "$STEAMROOT/steamrtarm64/streaming_client" \
+    && chmod +x "$STEAMROOT/steamrtarm64/streaming_client" "$STEAMROOT/ubuntu12_64/streaming_client" \
+    || exit_on_error "Failed to install streaming_client wrapper"
 
     # Cleanup
     rm -rf "$TEMP_SD"
@@ -360,6 +367,26 @@ if [ -x "$RTARM64ROOT/steam" ]; then
 	ln -fsn "$STEAMROOT/ubuntu12_64" "$STEAMHOME/bin64"	
 	ln -fsn "$STEAMHOME/bin32" "$STEAMHOME/bin"
 	ln -fsn "$STEAMROOT/steamrtarm64" "$STEAMROOT/steamrtarm32"	
+
+    # Generate missing ARM64 Steam Vulkan overlay manifest
+    LAYER_DIR="$HOME/.local/share/vulkan/implicit_layer.d"
+    mkdir -p "$LAYER_DIR"
+    cat <<EOF > "$LAYER_DIR/steamoverlay_arm64.json"
+{
+	"file_format_version" : "1.0.0",
+	"layer" : {
+		"name": "VK_LAYER_VALVE_steam_overlay_arm64",
+		"type": "GLOBAL",
+		"library_path": "$RTARM64ROOT/steamoverlayvulkanlayer.so",
+		"api_version": "1.3.207",
+		"implementation_version": "1",
+		"description": "Steam Overlay Layer",
+		"disable_environment": { "DISABLE_VK_LAYER_VALVE_steam_overlay_1": "1" },
+		"enable_environment": { "ENABLE_VK_LAYER_VALVE_steam_overlay_1": "1" }
+	}
+}
+EOF
+    chmod +x "$LAYER_DIR/steamoverlay_arm64.json"
 
 	# Add steam to path
 	mkdir -p "$HOME/.local/bin"
@@ -428,7 +455,9 @@ EOF
 	chmod -R +x "$STEAMROOT"
 
     printf "\nInstallation complete!\n"
-    printf "To launch Steam, use the provided desktop shortcuts\n"
+    printf "A system restart is recommended before launching Steam\n"
+    printf "After rebooting, launch Steam using the provided desktop shortcuts\n"
     printf "or run launch-steam.sh in your Steam folder.\n\n"
     sleep 3
+
 fi

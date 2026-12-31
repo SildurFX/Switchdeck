@@ -1,0 +1,4 @@
+#!/bin/bash
+STREAM_DIR="$HOME/.local/share/Steam/ubuntu12_64"
+export BOX64_EMULATED_LIBS="libSDL3_ttf.so.0"
+exec box64 "$STREAM_DIR/streaming_client" "$@"

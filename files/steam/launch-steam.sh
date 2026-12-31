@@ -28,7 +28,7 @@ STEAMDECK_MODE="false"                  # Toggle steamdeck / big picture mode fo
 
 # Proton:
 export PROTON_USE_WOW64=1               # Use wow64 mode
-export PROTON_DXVK_SAREK=1              # Use the dxvk-sarek fork as DXVK replacement for older GPUs that don't support Vulkan 1.3 (supports Vulkan 1.1+)
+# export PROTON_DXVK_SAREK=1            # Use the dxvk-sarek fork as DXVK replacement for older GPUs that don't support Vulkan 1.3 (supports Vulkan 1.1+)
 
 # Wine:
 export WINEESYNC=0                      # Supported but crashes dxvk and only works with wined3d
@@ -159,88 +159,33 @@ C0="$STEAMROOT/steamapps/compatdata/0"
 [[ -d "$C0" && ! -L "$C0" ]] && rm -rf "$C0"
 [[ ! -e "$C0" ]] && ln -s /dev/null "$C0"
 
-# Patch both Native and GE-Proton with DXVK-Sarek and VKD3D v2.3.1
+# Patch both Native and GE-Proton with DXVK-all
 DX_SRC="$SWITCHDECK_DIR/DXVK"
-VK_SRC="$SWITCHDECK_DIR/VKD3D"
 
-if [ -d "$DX_SRC" ] && [ -d "$VK_SRC" ]; then
+if [ -d "$DX_SRC" ]; then
     find "$STEAMROOT/steamapps/common" "$STEAMROOT/compatibilitytools.d" -maxdepth 1 \( -name "Proton*" -o -name "GE-Proton*" \) 2>/dev/null | while read -r p_dir; do
         p="$p_dir/files"
         [ -d "$p" ] || continue
         DX_CHECK="$p/lib/wine/dxvk/x86_64-windows/d3d11.dll"
-        VK_CHECK="$p/lib/wine/vkd3d-proton/x86_64-windows/d3d12.dll"
 
         # Check if symlink target is missing/broken
-        if [ ! -e "$DX_CHECK" ] || [ ! -e "$VK_CHECK" ] || [ ! -L "$DX_CHECK" ] || [ ! -L "$VK_CHECK" ]; then
+        if [ ! -e "$DX_CHECK" ] || [ ! -L "$DX_CHECK" ]; then
             log "Patching: $(basename "$p_dir")"
             
-            # DXVK
+            DXARM64="$p/lib/wine/dxvk/aarch64-windows"
             DX64="$p/lib/wine/dxvk/x86_64-windows"
             DX32="$p/lib/wine/dxvk/i386-windows"
-            mkdir -p "$DX64" "$DX32"
-            for f in "$DX_SRC/build/x64"/*.dll; do [ -e "$f" ] && ln -sf "$f" "$DX64/${f##*/}"; done
-            for f in "$DX_SRC/build/x32"/*.dll; do [ -e "$f" ] && ln -sf "$f" "$DX32/${f##*/}"; done
-            
-            # VKD3D
-            VK64="$p/lib/wine/vkd3d-proton/x86_64-windows"
-            VK32="$p/lib/wine/vkd3d-proton/i386-windows"
-            mkdir -p "$VK64" "$VK32"    
-            [ -f "$VK_SRC/x64/d3d12.dll" ] && { ln -sf "$VK_SRC/x64/d3d12.dll" "$VK64/d3d12.dll"; ln -sf "$VK_SRC/x64/d3d12.dll" "$VK64/d3d12core.dll"; }
-            [ -f "$VK_SRC/x86/d3d12.dll" ] && { ln -sf "$VK_SRC/x86/d3d12.dll" "$VK32/d3d12.dll"; ln -sf "$VK_SRC/x86/d3d12.dll" "$VK32/d3d12core.dll"; }
+            mkdir -p "$DXARM64" "$DX64" "$DX32"
+            for f in "$DX_SRC/arm64ec"/*.dll; do [ -e "$f" ] && ln -sf "$f" "$DXARM64/${f##*/}"; done
+            for f in "$DX_SRC/x64"/*.dll; do [ -e "$f" ] && ln -sf "$f" "$DX64/${f##*/}"; done
+            for f in "$DX_SRC/x32"/*.dll; do [ -e "$f" ] && ln -sf "$f" "$DX32/${f##*/}"; done
+
             log "Done!"
         fi
     done
 else
     log "Source folders missing. Run update-switchdeck.sh"
 fi
-
-# Patch out extension VK_EXT_external_memory_host in Proton 10 to fix vertex explosions in 32-bit games:
-find "$STEAMROOT/steamapps/common" "$STEAMROOT/compatibilitytools.d" -maxdepth 1 \( -name "Proton 10*" -o -name "GE-Proton10*" \) 2>/dev/null | while read -r p_dir; do
-    p="$p_dir/files"
-    [ -d "$p" ] || continue
-    LIB32="$p/lib/wine/i386-unix/winevulkan.so"
-    LIB64="$p/lib/wine/x86_64-unix/winevulkan.so"
-    PATCHED_ANY=false
-    if [ -f "$LIB32" ]; then
-        if strings "$LIB32" | grep -a "VK_EXT_external_memory_host" >/dev/null; then
-            sed -i 's/VK_EXT_external_memory_host/VK_EXT_external_memory_Xost/g' "$LIB32"
-            PATCHED_ANY=true
-        fi
-    fi
-    if [ -f "$LIB64" ]; then
-        if strings "$LIB64" | grep -a "VK_EXT_external_memory_host" >/dev/null; then
-            sed -i 's/VK_EXT_external_memory_host/VK_EXT_external_memory_Xost/g' "$LIB64"
-            PATCHED_ANY=true
-        fi
-    fi
-    if [ "$PATCHED_ANY" = true ]; then
-        log "Applied 32-bit patch to: $(basename "$p_dir")"
-    fi
-done
-
-# Patch out extension VK_EXT_external_memory_host in Proton 11 / GE-Proton11 / Experimental / Hotfix to fix vertex explosions in 32-bit games:
-find "$STEAMROOT/steamapps/common" "$STEAMROOT/compatibilitytools.d" -maxdepth 1 \( -name "Proton 11*" -o -name "GE-Proton11*" -o -name "Proton - Experimental" -o -name "Proton Hotfix" \) 2>/dev/null | while read -r p_dir; do
-    p="$p_dir/files"
-    [ -d "$p" ] || continue
-    LIB32="$p/lib/wine/i386-unix/win32u.so"
-    LIB64="$p/lib/wine/x86_64-unix/win32u.so"
-    PATCHED_ANY=false
-    if [ -f "$LIB32" ]; then
-         if strings "$LIB32" | grep -a "VK_EXT_external_memory_host" >/dev/null; then
-            sed -i 's/VK_EXT_external_memory_host/VK_EXT_external_memory_Xost/g' "$LIB32"
-            PATCHED_ANY=true
-         fi
-    fi
-    if [ -f "$LIB64" ]; then
-         if strings "$LIB64" | grep -a "VK_EXT_external_memory_host" >/dev/null; then
-            sed -i 's/VK_EXT_external_memory_host/VK_EXT_external_memory_Xost/g' "$LIB64"
-            PATCHED_ANY=true
-         fi
-    fi
-    if [ "$PATCHED_ANY" = true ]; then
-        log "Applied winevulkan patch to: $(basename "$p_dir")"
-    fi
-done
 
 # Switchdeck Gamemode
 if [ "$ENABLE_GAMEMODE" = "true" ]; then
