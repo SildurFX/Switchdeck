@@ -159,11 +159,11 @@ C0="$STEAMROOT/steamapps/compatdata/0"
 [[ -d "$C0" && ! -L "$C0" ]] && rm -rf "$C0"
 [[ ! -e "$C0" ]] && ln -s /dev/null "$C0"
 
-# Patch both Native and GE-Proton with DXVK-all
+# Patch Native, GE-Proton and SD with DXVK-all
 DX_SRC="$SWITCHDECK_DIR/DXVK"
 
 if [ -d "$DX_SRC" ]; then
-    find "$STEAMROOT/steamapps/common" "$STEAMROOT/compatibilitytools.d" -maxdepth 1 \( -name "Proton*" -o -name "GE-Proton*" \) 2>/dev/null | while read -r p_dir; do
+    find "$STEAMROOT/steamapps/common" "$STEAMROOT/compatibilitytools.d" -maxdepth 1 \( -iname "Proton*" -o -iname "GE-Proton*" -o -name "SD-*" \) 2>/dev/null | while read -r p_dir; do
         p="$p_dir/files"
         [ -d "$p" ] || continue
         DX_CHECK="$p/lib/wine/dxvk/x86_64-windows/d3d11.dll"

@@ -16,7 +16,7 @@
 2. **Restart your system** after installation completes so GPU drivers, Box64, and controller permissions apply properly.
 3. Use the desktop shortcut or `launch-steam.sh` in your Steam folder to launch Steam.
 4. In Steam go to **Settings** -> **Library** and turn on: **Low Bandwidth Mode**, **Low Performance Mode**, and **Disable Community Content**.
-5. Go to **Settings** -> **Compatibility** and select **Proton Experimental** or **Proton 11.0-3 Armv8.0 (FEX)**. **FEX is recommended for most games, Proton Experimental and other x86-64 Proton versions use Box64.**
+5. Go to **Settings** -> **Compatibility** and select `SD-Proton 11.0 (ARMv8.0, FEX)` or `SD-Proton-cachyos-11.0 (ARMv8.0, FEX)`. Other versions like `Proton Experimental` (x86-x64) can also be used and run with Box64.
 6. Go to **Settings** -> **Controller** -> **Show Advanced Settings**: Enable **Combine Joy-Con Pairs**, and enable **Steam Input** for Pro and Generic Controllers. (The [Capture Button](https://wiki.switchroot.org/wiki/~gitbook/image?url=https%3A%2F%2F1282083284-files.gitbook.io%2F%7E%2Ffiles%2Fv0%2Fb%2Fgitbook-x-prod.appspot.com%2Fo%2Fspaces%252F5A2PNyzG80QTDoltbtvZ%252Fuploads%252Fgit-blob-3f3536275b42d0474793e7cf4be05e666d5c8394%252Fjoycon_mapping.png%3Falt%3Dmedia&width=768&dpr=3&quality=100&sign=2c313375&sv=2) below the D-Pad switches between Desktop and Controller modes.)
 7. Restart Steam to apply the [DXVK-All](https://github.com/SildurFX/dxvk-all-arm64ec) patch to Proton. ([DXVK-All](https://github.com/Digger1955/dxvk-all) is a DXVK 2.6.x fork, built for Vulkan 1.3 GPUs that don't meet DXVK 2.7+ requirements.)
 

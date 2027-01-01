@@ -68,26 +68,46 @@ if [ "$LATEST_TAG" != "$(cat "$VERSION_FILE" 2>/dev/null)" ] || [ ! -d "$DX_DIR"
     echo "DXVK updated successfully."
 fi
 
-# FEX Build migration
-if [ ! -f "$SWITCHDECK_DIR/.fex_update3" ]; then
-    echo "Old FEX version detected, updating.."
-    rm -rf "$STEAMROOT/compatibilitytools.d/Proton 11.0-2e Armv8.0 (FEX)"
+# Build migration
+if [ ! -f "$SWITCHDECK_DIR/.proton_update1" ]; then
+    echo "Old Proton version detected, updating.."
+    rm -rf "$STEAMROOT/compatibilitytools.d/Proton 11.0-3 Armv8.0 (FEX)"
 fi
+# if [ ! -f "$SWITCHDECK_DIR/.cachyos_update1" ]; then
+    # echo "Old Proton-CachyOS version detected, updating.."
+    # rm -rf "$STEAMROOT/compatibilitytools.d/SD-proton-cachyos-11-*"
+# fi
 
 # Check if Proton 11 Arm64 is installed
-if [ ! -d "$STEAMROOT/compatibilitytools.d/Proton 11.0-3 Armv8.0 (FEX)" ]; then
-    echo "Downloading Proton 11.0-3 Armv8.0 (FEX).."
+if [ ! -d "$STEAMROOT/compatibilitytools.d/SD-Proton-11.0-3-(ARMv8.0-FEX)" ]; then
+    printf "\nDownloading SD-Proton-11.0-3-(ARMv8.0-FEX)..\n"
     mkdir -p "$STEAMROOT/compatibilitytools.d"
 
-    if wget -q --show-progress -c -t 5 -O "$STEAMROOT/compatibilitytools.d/Proton.11.0-3.Armv8.0.FEX.tar.gz" "https://github.com/SildurFX/Switchdeck-Extras/releases/download/Proton-11.0-3-Armv8.0/Proton.11.0-3.Armv8.0.FEX.tar.gz"; then
-        echo "Extracting files (this may take a moment).."
-        tar -xzf "$STEAMROOT/compatibilitytools.d/Proton.11.0-3.Armv8.0.FEX.tar.gz" --directory "$STEAMROOT/compatibilitytools.d"
-        rm -f "$STEAMROOT/compatibilitytools.d/Proton.11.0-3.Armv8.0.FEX.tar.gz"
-
-        touch "$SWITCHDECK_DIR/.fex_update3"
-        echo "Proton 11.0-3 Armv8.0 (FEX) successfully installed."
+    if wget -q --show-progress -c -t 5 -O "$STEAMROOT/compatibilitytools.d/SD-Proton-11.0-3-(ARMv8.0-FEX).tar.gz" "https://github.com/SildurFX/Switchdeck-Extras/releases/download/Proton-11.0-3-Armv8.0/SD-Proton-11.0-3-ARMv8.0-FEX.tar.gz"; then
+        printf "\nExtracting files (this may take a moment)..\n"
+        tar -xzf "$STEAMROOT/compatibilitytools.d/SD-Proton-11.0-3-(ARMv8.0-FEX).tar.gz" --directory "$STEAMROOT/compatibilitytools.d"
+        rm -f "$STEAMROOT/compatibilitytools.d/SD-Proton-11.0-3-(ARMv8.0-FEX).tar.gz"
+        touch "$SWITCHDECK_DIR/.proton_update1"
+        printf "\nSD-Proton-11.0-3-(ARMv8.0-FEX) successfully installed.\n"
     else
-        echo "Error: Failed to download Proton 11.0-3 Armv8.0 (FEX)."
+        printf "\nError: Failed to download SD-Proton-11.0-3-(ARMv8.0-FEX).\n"
+        exit 1
+    fi
+fi
+
+# Check if Proton-CachyOS Arm64 is installed
+if [ ! -d "$STEAMROOT/compatibilitytools.d/SD-Proton-cachyos-11.0-20261204-(ARMv8.0-FEX)" ]; then
+    printf "\nDownloading SD-Proton-cachyos-11.0-20261204-(ARMv8.0-FEX)..\n"
+    mkdir -p "$STEAMROOT/compatibilitytools.d"
+
+    if wget -q --show-progress -c -t 5 -O "$STEAMROOT/compatibilitytools.d/SD-Proton-cachyos-11.0-20261204-(ARMv8.0-FEX).tar.gz" "https://github.com/SildurFX/Switchdeck-Extras/releases/download/Proton-11.0-3-Armv8.0/SD-Proton-cachyos-11.0-20261204-ARMv8.0-FEX.tar.gz"; then
+        printf "\nExtracting files (this may take a moment)..\n"
+        tar -xzf "$STEAMROOT/compatibilitytools.d/SD-Proton-cachyos-11.0-20261204-(ARMv8.0-FEX).tar.gz" --directory "$STEAMROOT/compatibilitytools.d"
+        rm -f "$STEAMROOT/compatibilitytools.d/SD-Proton-cachyos-11.0-20261204-(ARMv8.0-FEX).tar.gz"
+        touch "$SWITCHDECK_DIR/.cachyos_update1"
+        printf "\nSD-Proton-cachyos-11.0-20261204-(ARMv8.0-FEX) successfully installed.\n"
+    else
+        printf "\nError: Failed to download SD-Proton-cachyos-11.0-20261204-(ARMv8.0-FEX).\n"
         exit 1
     fi
 fi
