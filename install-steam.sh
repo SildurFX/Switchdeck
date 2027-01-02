@@ -51,16 +51,12 @@ else
 fi
 
 # check and update GPU drivers to support vulkan 1.3
-if [ ! -f /etc/apt/sources.list.d/theofficialgman-L4T-36-5.list ]; then
-    printf "\nUpgrading GPU Drivers for Vulkan 1.3 support...\n"
-    echo "deb [signed-by=/etc/apt/keyrings/theofficialgman-L4T.asc] https://theofficialgman.github.io/l4t-debs/ l4t noble-36-5" | sudo tee /etc/apt/sources.list.d/theofficialgman-L4T-36-5.list
-    sudo rm -f /etc/apt/preferences.d/00-switch-bsp-restrictions
-    sudo apt update && sudo apt install -y -o Dpkg::Options::="--force-confdef" nvidia-bsp-36-5
-    printf "\nGPU Drivers successfully upgraded. It is recommended to restart your system.\n"
-    sleep 2
-else
-    printf "\nLatest GPU driver is already installed. Skipping installation.\n"
-fi 
+if ! command -v nvidia-bsp-switch &>/dev/null; then
+    printf "\nUpdating switch-l4t-repo to get nvidia-bsp-switch..\n"
+    sudo apt-get update && sudo apt-get install -y switch-l4t-repo
+fi
+printf "\nInstalling GPU drivers (L4T 36-5 / Vulkan 1.3)..\n"
+sudo nvidia-bsp-switch -y 36-5
 
 # fedora
 elif command -v dnf &>/dev/null; then
